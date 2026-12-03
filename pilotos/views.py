@@ -6,6 +6,7 @@ from .models import Piloto
 from .forms import PilotoForm
 from usuarios.decorators import permiso_requerido
 from .forms import PilotoForm, ParticipacionPilotoForm, TemporadaForm
+from usuarios.permissions import EsAdministradorOUsuario
 
 def obtener_participaciones():
     return ParticipacionPiloto.objects.select_related(
@@ -252,3 +253,26 @@ def eliminar_temporada(request, id):
     return render(request, 'pilotos/confirmar_eliminar_temporada.html', {
         'temporada': temporada
     })
+
+# API REST
+from rest_framework import viewsets
+from .serializers import PilotoSerializer
+from drf_spectacular.utils import extend_schema
+
+
+@extend_schema(tags=['Pilotos'])
+class PilotoViewSet(viewsets.ModelViewSet):
+    queryset = Piloto.objects.all()
+    serializer_class = PilotoSerializer
+    permission_classes = [EsAdministradorOUsuario]
+
+from .serializers import ParticipacionPilotoSerializer
+
+
+@extend_schema(tags=['Participaciones'])
+class ParticipacionPilotoViewSet(viewsets.ModelViewSet):
+    queryset = ParticipacionPiloto.objects.select_related(
+        'piloto', 'escuderia', 'temporada'
+    ).all()
+    serializer_class = ParticipacionPilotoSerializer
+    permission_classes = [EsAdministradorOUsuario]

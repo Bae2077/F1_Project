@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include
 from . import views
 
 urlpatterns = [
@@ -22,4 +22,19 @@ urlpatterns = [
     path('temporadas/crear/', views.crear_temporada, name='crear_temporada'),
     path('temporadas/editar/<int:id>/', views.editar_temporada, name='editar_temporada'),
     path('temporadas/eliminar/<int:id>/', views.eliminar_temporada, name='eliminar_temporada'),
+]
+
+# Rutas API REST
+from rest_framework.routers import DefaultRouter
+
+router = DefaultRouter()
+router.register(r'pilotos', views.PilotoViewSet, basename='api-pilotos')
+router.register(
+    r'participaciones',
+    views.ParticipacionPilotoViewSet,
+    basename='api-participaciones'
+)
+
+urlpatterns += [
+    path('api/', include(router.urls)),
 ]

@@ -2,7 +2,7 @@
 
 Aplicación web desarrollada con **Django** que permite consultar y administrar información relacionada con la Fórmula 1, incluyendo pilotos, escuderías y temporadas.
 
-El proyecto corresponde a la evolución de una aplicación desarrollada inicialmente para la Evaluación Sumativa N.º 2 de Programación Back End, incorporando nuevas funcionalidades de autenticación, gestión de usuarios, permisos y administración personalizada de datos para la Evaluación Sumativa N.º 3.
+El proyecto corresponde a la evolución de una aplicación desarrollada inicialmente para la Evaluación Sumativa N.º 2 de Programación Back End. Posteriormente incorporó autenticación, gestión de usuarios, permisos y administración personalizada de datos para la Evaluación Sumativa N.º 3. Para la Evaluación Sumativa N.º 4 se incorporó una API RESTful con autenticación JWT, control de acceso y documentación mediante Swagger.
 
 ## Funcionalidades
 
@@ -18,10 +18,14 @@ El proyecto corresponde a la evolución de una aplicación desarrollada inicialm
 - Recuperación de contraseñas mediante enlaces seguros.
 - Acceso diferenciado según el perfil del usuario.
 - Protección de vistas mediante permisos y autenticación.
+- API RESTful para consultar y administrar pilotos, escuderías y participaciones.
+- Autenticación mediante JSON Web Tokens (JWT).
+- Control de permisos para las operaciones de la API.
+- Documentación y pruebas de endpoints mediante Swagger UI.
 
 ## Perfiles de usuario
 
-El sistema contempla tres perfiles con distintos niveles de acceso:
+El sistema contempla tres perfiles con distintos niveles de acceso en la aplicación web:
 
 | Perfil | Permisos principales |
 |---|---|
@@ -31,12 +35,27 @@ El sistema contempla tres perfiles con distintos niveles de acceso:
 
 Cada perfil cuenta con un panel de usuario que presenta las opciones disponibles según sus permisos.
 
+### Permisos de la API
+
+La API utiliza permisos personalizados para controlar las operaciones según el grupo del usuario autenticado:
+
+| Perfil | GET | POST | PUT | DELETE |
+|---|---|---|---|---|
+| Administrador | Sí | Sí | Sí | Sí |
+| Administrativo | Sí | No | No | No |
+
+Los usuarios sin autorización no pueden acceder a los endpoints protegidos. Las solicitudes que intentan realizar operaciones no permitidas reciben una respuesta HTTP `403 Forbidden`.
+
 ## Tecnologías utilizadas
 
 | Tecnología | Función |
 |---|---|
 | Python | Lenguaje de programación |
 | Django | Framework web, autenticación y ORM |
+| Django REST Framework | Desarrollo de la API REST |
+| SimpleJWT | Autenticación mediante JWT |
+| drf-spectacular | Generación de documentación OpenAPI |
+| Swagger UI | Documentación y pruebas de endpoints |
 | HTML, CSS y Bootstrap | Interfaz de usuario |
 | SQLite | Base de datos para desarrollo local |
 | MariaDB | Base de datos relacional en AWS |
@@ -52,10 +71,16 @@ Cada perfil cuenta con un panel de usuario que presenta las opciones disponibles
 ```text
 F1_Project/
 ├── escuderias/
+│   ├── serializers.py
+│   └── ...
 ├── f1_hub/
 ├── old_data/
 ├── pilotos/
+│   ├── serializers.py
+│   └── ...
 ├── usuarios/
+│   ├── permissions.py
+│   └── ...
 ├── static/
 ├── templates/
 ├── manage.py
@@ -79,6 +104,69 @@ El proyecto utiliza cuatro entidades principales:
 - **ParticipacionPiloto:** relaciona un piloto con una escudería durante una temporada e incluye su número de competición.
 
 Las relaciones se implementan mediante claves foráneas de Django ORM, permitiendo mantener la integridad de los datos y gestionar las participaciones entre entidades relacionadas.
+
+## API RESTful
+
+La API fue desarrollada utilizando Django REST Framework y permite consultar, crear, modificar y eliminar registros mediante solicitudes HTTP.
+
+### Endpoints disponibles
+
+| Recurso | Endpoint | Operaciones |
+|---|---|---|
+| Pilotos | `/pilotos/api/pilotos/` | GET, POST |
+| Pilotos (detalle) | `/pilotos/api/pilotos/{id}/` | GET, PUT, PATCH, DELETE |
+| Escuderías | `/escuderias/api/escuderias/` | GET, POST |
+| Escuderías (detalle) | `/escuderias/api/escuderias/{id}/` | GET, PUT, PATCH, DELETE |
+| Participaciones | `/pilotos/api/participaciones/` | GET, POST |
+| Participaciones (detalle) | `/pilotos/api/participaciones/{id}/` | GET, PUT, PATCH, DELETE |
+
+Las respuestas de la API utilizan formato JSON y códigos HTTP para indicar el resultado de cada operación.
+
+Algunos códigos utilizados son:
+
+- `200 OK`: solicitud procesada correctamente.
+- `201 Created`: registro creado correctamente.
+- `204 No Content`: registro eliminado correctamente.
+- `401 Unauthorized`: falta autenticación válida.
+- `403 Forbidden`: el usuario autenticado no tiene permisos suficientes.
+- `404 Not Found`: recurso no encontrado.
+
+### Autenticación JWT
+
+La API utiliza JSON Web Tokens mediante SimpleJWT para proteger los endpoints.
+
+Los endpoints de autenticación son:
+
+| Endpoint | Método | Función |
+|---|---|---|
+| `/api/token/` | POST | Obtener Access Token y Refresh Token. |
+| `/api/token/refresh/` | POST | Obtener un nuevo Access Token utilizando el Refresh Token. |
+
+Para acceder a los recursos protegidos se debe enviar el Access Token en la cabecera de autorización:
+
+```http
+Authorization: Bearer <access_token>
+```
+
+La configuración establece una duración de 30 minutos para el Access Token y un día para el Refresh Token.
+
+### Documentación con Swagger
+
+La API cuenta con documentación interactiva generada mediante drf-spectacular y Swagger UI.
+
+En el entorno local se puede acceder desde:
+
+```text
+http://127.0.0.1:8000/api/docs/
+```
+
+Desde Swagger es posible:
+
+- Consultar los endpoints disponibles.
+- Revisar los parámetros y estructuras JSON.
+- Obtener y utilizar la autenticación JWT.
+- Ejecutar solicitudes GET, POST, PUT, PATCH y DELETE.
+- Revisar las respuestas y códigos HTTP.
 
 ## Instalación local
 
@@ -207,6 +295,7 @@ Durante el desarrollo se utilizó ChatGPT como herramienta de apoyo para:
 - Revisar configuraciones de Django.
 - Resolver errores de desarrollo y despliegue.
 - Apoyar la configuración de AWS, Gunicorn, Nginx y MariaDB.
+- Apoyar la implementación de serializers, endpoints, permisos y autenticación JWT.
 - Elaborar documentación técnica.
 
 Las soluciones propuestas fueron aplicadas y comprobadas mediante pruebas del proyecto.
@@ -214,6 +303,8 @@ Las soluciones propuestas fueron aplicadas y comprobadas mediante pruebas del pr
 ## Estado del proyecto
 
 F1 Hub cuenta con visualización pública de información, mantenedores personalizados, gestión de usuarios, autenticación, permisos diferenciados, recuperación de contraseñas y una transacción entre entidades relacionadas.
+
+Además, incorpora una API RESTful protegida mediante JWT, con operaciones CRUD, permisos personalizados y documentación interactiva mediante Swagger UI.
 
 El proyecto utiliza persistencia mediante una base de datos relacional y contempla su despliegue en infraestructura AWS EC2.
 

@@ -5,6 +5,7 @@ from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
 from .forms import EscuderiaForm
 from usuarios.decorators import permiso_requerido
+from usuarios.permissions import EsAdministradorOUsuario
 
 # Vistas de la app escuderias
 
@@ -93,3 +94,14 @@ def eliminar_escuderia(request, id):
         messages.success(request, 'Escudería eliminada correctamente.')
 
     return redirect('administrar_escuderias')
+
+# API REST
+from rest_framework import viewsets
+from .serializers import EscuderiaSerializer
+from drf_spectacular.utils import extend_schema
+
+@extend_schema(tags=['Escuderías'])
+class EscuderiaViewSet(viewsets.ModelViewSet):
+    queryset = Escuderia.objects.all()
+    serializer_class = EscuderiaSerializer
+    permission_classes = [EsAdministradorOUsuario]

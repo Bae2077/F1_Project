@@ -1,0 +1,814 @@
+openapi: 3.0.3
+info:
+  title: ''
+  version: 0.0.0
+paths:
+  /api/schema/:
+    get:
+      operationId: api_schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - ht
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/token/:
+    post:
+      operationId: api_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/token/refresh/:
+    post:
+      operationId: api_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /escuderias/api/escuderias/:
+    get:
+      operationId: escuderias_api_escuderias_list
+      tags:
+      - escuderias
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Escuderia'
+          description: ''
+    post:
+      operationId: escuderias_api_escuderias_create
+      tags:
+      - escuderias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Escuderia'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Escuderia'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Escuderia'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Escuderia'
+          description: ''
+  /escuderias/api/escuderias/{id}/:
+    get:
+      operationId: escuderias_api_escuderias_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Escudería.
+        required: true
+      tags:
+      - escuderias
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Escuderia'
+          description: ''
+    put:
+      operationId: escuderias_api_escuderias_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Escudería.
+        required: true
+      tags:
+      - escuderias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Escuderia'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Escuderia'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Escuderia'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Escuderia'
+          description: ''
+    patch:
+      operationId: escuderias_api_escuderias_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Escudería.
+        required: true
+      tags:
+      - escuderias
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEscuderia'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEscuderia'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEscuderia'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Escuderia'
+          description: ''
+    delete:
+      operationId: escuderias_api_escuderias_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Escudería.
+        required: true
+      tags:
+      - escuderias
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /pilotos/api/participaciones/:
+    get:
+      operationId: pilotos_api_participaciones_list
+      tags:
+      - pilotos
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ParticipacionPiloto'
+          description: ''
+    post:
+      operationId: pilotos_api_participaciones_create
+      tags:
+      - pilotos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParticipacionPiloto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ParticipacionPiloto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ParticipacionPiloto'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipacionPiloto'
+          description: ''
+  /pilotos/api/participaciones/{id}/:
+    get:
+      operationId: pilotos_api_participaciones_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Participación de piloto.
+        required: true
+      tags:
+      - pilotos
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipacionPiloto'
+          description: ''
+    put:
+      operationId: pilotos_api_participaciones_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Participación de piloto.
+        required: true
+      tags:
+      - pilotos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParticipacionPiloto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ParticipacionPiloto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ParticipacionPiloto'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipacionPiloto'
+          description: ''
+    patch:
+      operationId: pilotos_api_participaciones_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Participación de piloto.
+        required: true
+      tags:
+      - pilotos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedParticipacionPiloto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedParticipacionPiloto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedParticipacionPiloto'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParticipacionPiloto'
+          description: ''
+    delete:
+      operationId: pilotos_api_participaciones_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Participación de piloto.
+        required: true
+      tags:
+      - pilotos
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /pilotos/api/pilotos/:
+    get:
+      operationId: pilotos_api_pilotos_list
+      tags:
+      - pilotos
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Piloto'
+          description: ''
+    post:
+      operationId: pilotos_api_pilotos_create
+      tags:
+      - pilotos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Piloto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Piloto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Piloto'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Piloto'
+          description: ''
+  /pilotos/api/pilotos/{id}/:
+    get:
+      operationId: pilotos_api_pilotos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Piloto.
+        required: true
+      tags:
+      - pilotos
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Piloto'
+          description: ''
+    put:
+      operationId: pilotos_api_pilotos_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Piloto.
+        required: true
+      tags:
+      - pilotos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Piloto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Piloto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Piloto'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Piloto'
+          description: ''
+    patch:
+      operationId: pilotos_api_pilotos_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Piloto.
+        required: true
+      tags:
+      - pilotos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPiloto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPiloto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPiloto'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Piloto'
+          description: ''
+    delete:
+      operationId: pilotos_api_pilotos_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Piloto.
+        required: true
+      tags:
+      - pilotos
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    Escuderia:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 100
+        pais:
+          type: string
+          title: País
+          maxLength: 100
+        logo:
+          type: string
+          maxLength: 255
+        informacion:
+          type: string
+          title: Información
+      required:
+      - id
+      - nombre
+      - pais
+    ParticipacionPiloto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        numero:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Número
+        temporada:
+          type: integer
+        piloto:
+          type: integer
+        escuderia:
+          type: integer
+      required:
+      - escuderia
+      - id
+      - numero
+      - piloto
+      - temporada
+    PatchedEscuderia:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 100
+        pais:
+          type: string
+          title: País
+          maxLength: 100
+        logo:
+          type: string
+          maxLength: 255
+        informacion:
+          type: string
+          title: Información
+    PatchedParticipacionPiloto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        numero:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Número
+        temporada:
+          type: integer
+        piloto:
+          type: integer
+        escuderia:
+          type: integer
+    PatchedPiloto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 100
+        nacionalidad:
+          type: string
+          maxLength: 100
+        foto:
+          type: string
+          maxLength: 255
+        informacion:
+          type: string
+          title: Información
+    Piloto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 100
+        nacionalidad:
+          type: string
+          maxLength: 100
+        foto:
+          type: string
+          maxLength: 255
+        informacion:
+          type: string
+          title: Información
+      required:
+      - id
+      - nacionalidad
+      - nombre
+    TokenObtainPair:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - password
+      - refresh
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
